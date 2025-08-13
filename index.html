@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechSphere | 3D Social Platform</title>
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* === BASE STYLES === */
+        :root {
+            --primary: #FF6B6B;
+            --primary-dark: #FF5252;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --dark: #292F36;
+            --light: #F7FFF7;
+            --gray: #6C757D;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 20px rgba(0,0,0,0.2);
+            --bg-color: #F7FFF7;
+            --text-color: #292F36;
+            --card-bg: white;
+        }
+
+        /* Dark mode variables */
+        .dark-mode {
+            --bg-color: #1A1A1A;
+            --text-color: #F7FFF7;
+            --card-bg: #2D2D2D;
+            --dark: #F7FFF7;
+            --light: #292F36;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: var(--bg-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* === 3D BACKGROUND === */
+        .bg-3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #FFE66D, #FF6B6B);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -2;
+            transform-style: preserve-3d;
+        }
+
+        .bg-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.2;
+            animation: float 15s infinite linear;
+            filter: blur(1px);
+        }
+
+        .shape:nth-child(1) {
+            width: 200px;
+            height: 200px;
+            background: var(--primary);
+            top: 20%;
+            left: 10%;
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 300px;
+            height: 300px;
+            background: var(--secondary);
+            top: 60%;
+            left: 70%;
+            border-radius: 50% 50% 20% 80% / 25% 80% 20% 75%;
+            animation-delay: 3s;
+        }
+
+        .shape:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            background: var(--accent);
+            top: 30%;
+            left: 80%;
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            animation-delay: 6s;
+        }
+
+        /* === ANIMATIONS === */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg) translateZ(0); }
+            50% { transform: translateY(-50px) rotate(180deg) translateZ(50px); }
+            100% { transform: translateY(0) rotate(360deg) translateZ(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,107,107,0.4); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255,107,107,0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,107,107,0); }
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === PAGE STRUCTURE === */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            background: rgba(247, 255, 247, 0.9);
+            min-height: 100vh;
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* === NAVIGATION === */
+        header {
+            background: rgba(247, 255, 247, 0.95);
+            backdrop-filter: blur(5px);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 1rem 0;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            gap: 0.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .logo:hover {
+            transform: rotateY(10deg) translateZ(10px);
+        }
+        .logo span:first-child { color: var(--primary); }
+        .logo span:last-child { color: var(--secondary); }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-links a:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: all 0.3s ease;
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        /* === BUTTONS === */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1rem;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px) translateZ(5px);
+            box-shadow: var(--shadow);
+        }
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #3dbeb6;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        .btn-accent {
+            background: var(--accent);
+            color: var(--dark);
+        }
+        .btn-accent:hover {
+            background: #ffdf40;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #ff6b81;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* === PAGES === */
+        .page {
+            display: none;
+            padding: 2rem 0;
+            animation: fadeIn 0.5s ease-out;
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* === MODAL === */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.3s ease-out;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* === UTILITY CLASSES === */
+        .hidden { display: none; }
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-8 { margin-top: 2rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .pulse-animate { animation: pulse 2s infinite; }
+        .liked { color: var(--primary); font-weight: bold; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .w-full { width: 100%; }
+        .cursor-pointer { cursor: pointer; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+
+        /* === FORM STYLES === */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+            outline: none;
+            transform: translateZ(5px);
+        }
+        .form-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        .password-container {
+            position: relative;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray);
+        }
+        .password-strength {
+            height: 4px;
+            margin-top: 0.5rem;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+        .strength-0 { width: 20%; background: #ff4757; }
+        .strength-1 { width: 40%; background: #ff6348; }
+        .strength-2 { width: 60%; background: #ffa502; }
+        .strength-3 { width: 80%; background: #2ed573; }
+        .strength-4 { width: 100%; background: #1dd1a1; }
+        .error-message {
+            color: #ff4757;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+        .success-message {
+            color: #1dd1a1;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* === HOME PAGE === */
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-style: preserve-3d;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px) rotateX(5deg) rotateY(5deg) translateZ(20px);
+            box-shadow: var(--shadow-lg);
+        }
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        /* === DASHBOARD === */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .welcome-message {
+            font-size: 1.5rem;
+        }
+        .welcome-message span {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* === POST STYLES === */
+        .post-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .post-card:hover {
+            transform: translateY(-5px) rotateX(2deg) rotateY(2deg) translateZ(20px);
+            box-shadow: var(--shadow-lg);
+        }
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-weight: bold;
+            background-size: cover;
+            background-position: center;
+        }
+        .post-content {
+            padding: 1.5rem;
+        }
+        .post-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+        .post-actions {
+            display: flex;
+            padding: 0.75rem 1.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        .post-action {
+            display: flex;
+            align-items: center;
+            margin-right: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .post-action:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .comment-section {
+            padding: 1rem 1.5rem;
+            background: var(--bg-color);
+            display: none;
+        }
+        .comment {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            margin-right: 1rem;
+            background-size: cover;
+            background-position: center;
+        }
+        .comment-content {
+            flex: 1;
+        }
+        .comment-input {
+            display: flex;
+            margin-top: 1rem;
+        }
+        .comment-input input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px 0 0 8px;
+            font-size: 1rem;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+        .comment-input button {
+            border-radius: 0 8px 8px 0;
+        }
+        .timestamp {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.25rem;
+        }
+        .reactions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .reaction {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .reaction:hover {
+            transform: scale(1.2);
+        }
+        .reaction.active {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 2px rgba(255, 107, 107, 0.7));
+        }
+
+        /* === CREATE POST === */
+        .create-post {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .create-post textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            resize: vertical;
+            min-height: 100px;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+        .post-options {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .post-option-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray);
+            transition: color 0.2s;
+        }
+        .post-option-btn:hover {
+            color: var(--primary);
+        }
+
+        /* === PROFILE PAGE === */
+        .profile-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 1rem;
+            border: 3px solid var(--primary);
+        }
+        .profile-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        .stat {
+            text-align: center;
+            cursor: pointer;
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--gray);
+        }
+        .profile-bio {
+            max-width: 600px;
+            margin: 1rem auto;
+            color: var(--text-color);
+        }
+        .edit-profile-btn {
+            margin-top: 1rem;
+        }
+        .badges-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            justify-content: center;
+        }
+        .badge {
+            background: var(--accent);
+            color: var(--dark);
+            padding: 0.25rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* === FOLLOWERS/FOLLOWING STYLES === */
+        .follow-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .follow-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .follow-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            background-size: cover;
+            background-position: center;
+        }
+        .follow-name {
+            font-weight: 500;
+        }
+        .follow-btn {
+            margin-left: auto;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        /* === ADMIN PANEL === */
+        .admin-panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        .admin-post {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+        }
+        .admin-user {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+        }
+        .admin-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* === SEARCH & FILTER === */
+        .search-container {
+            margin-bottom: 2rem;
+        }
+        .search-bar {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* === ANALYTICS === */
+        .analytics-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+        .chart-container {
+            margin-top: 2rem;
+            height: 300px;
+        }
+
+        /* === SETTINGS === */
+        .settings-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .theme-options {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .theme-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .theme-option.active {
+            border-color: var(--primary);
+        }
+        .theme-default { background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #FFE66D); }
+        .theme-dark { background: linear-gradient(45deg, #292F36, #1A1A1A, #6C757D); }
+        .theme-ocean { background: linear-gradient(45deg, #1E90FF, #00BFFF, #87CEFA); }
+        .theme-forest { background: linear-gradient(45deg, #228B22, #32CD32, #90EE90); }
+
+        /* === DRAFTS PAGE === */
+        .drafts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .draft-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+        .draft-card:hover {
+            box-shadow: var(--shadow);
+        }
+        .draft-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* === TABS === */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 1rem;
+        }
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* === PROFILE CONTENT SECTIONS === */
+        .profile-content-section {
+            display: none;
+        }
+        .profile-content-section.active {
+            display: block;
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1rem;
+            }
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .profile-stats {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .filter-options {
+                flex-wrap: wrap;
+            }
+            .follow-list {
+                grid-template-columns: 1fr;
+            }
+            .drafts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Background Elements -->
+    <div class="bg-3d"></div>
+    <div class="bg-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <!-- Navigation -->
+        <header>
+            <nav>
+                <div class="logo" id="home-link">
+                    <span>Tech</span><span>Sphere</span>
+                </div>
+                <div class="nav-links" id="nav-links">
+                    <a href="#" id="nav-home">Home</a>
+                    <a href="#" id="nav-login">Login</a>
+                    <a href="#" id="nav-register">Register</a>
+                    <button id="theme-toggle" class="btn btn-outline">🌓</button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Pages -->
+        <main>
+            <!-- Home Page -->
+            <div class="page" id="home-page">
+                <div class="hero">
+                    <h1>Welcome to TechSphere</h1>
+                    <p>Join our vibrant community of tech enthusiasts to share ideas, discuss trends, and connect with like-minded people.</p>
+                    <button class="btn btn-primary pulse-animate" id="get-started-btn">Get Started</button>
+                </div>
+
+                <div class="features">
+                    <div class="feature-card">
+                        <div class="feature-icon">💡</div>
+                        <h3>Share Ideas</h3>
+                        <p>Post your thoughts on the latest tech trends and innovations.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">❤️</div>
+                        <h3>Engage</h3>
+                        <p>Like and comment on posts from other community members.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>Safe Space</h3>
+                        <p>Our admin team ensures a respectful and positive environment.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Page -->
+            <div class="page" id="login-page">
+                <div class="auth-form">
+                    <h2>Login to TechSphere</h2>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="login-email" class="form-control" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="password-container">
+                            <input type="password" id="login-password" class="form-control" placeholder="••••••••">
+                            <span class="toggle-password" id="toggle-login-password">👁️</span>
+                        </div>
+                    </div>
+                    <div class="form-group flex items-center">
+                        <input type="checkbox" id="remember-me" class="mr-2">
+                        <label for="remember-me">Remember me</label>
+                    </div>
+                    <button id="login-submit" class="btn btn-primary w-full">Login</button>
+                    <div class="form-footer">
+                        <p>Don't have an account? <a href="#" id="show-register">Register here</a></p>
+                        <p>Admin? <a href="#" id="show-admin-login">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Register Page -->
+            <div class="page" id="register-page">
+                <div class="auth-form">
+                    <h2>Create Your Account</h2>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="register-username" class="form-control" placeholder="techlover123">
+                        <div id="username-error" class="error-message hidden"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="register-email" class="form-control" placeholder="your@email.com">
+                        <div id="email-error" class="error-message hidden"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="password-container">
+                            <input type="password" id="register-password" class="form-control" placeholder="••••••••">
+                            <span class="toggle-password" id="toggle-register-password">👁️</span>
+                        </div>
+                        <div class="password-strength" id="password-strength"></div>
+                        <div id="password-error" class="error-message hidden"></div>
+                    </div>
+                    <button id="register-submit" class="btn btn-primary pulse-animate w-full">Create Account</button>
+                    <div class="form-footer">
+                        <p>Already have an account? <a href="#" id="show-login">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Dashboard -->
+            <div class="page" id="dashboard-page">
+                <div class="dashboard-header">
+                    <div>
+                        <h2 class="welcome-message">Welcome, <span id="username-display"></span>!</h2>
+                        <div class="flex gap-4 mt-2">
+                            <button class="btn btn-secondary" id="view-profile-btn">View Profile</button>
+                            <button class="btn btn-secondary" id="settings-btn">Settings</button>
+                            <button class="btn btn-secondary" id="view-drafts-btn">View Drafts</button>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn btn-secondary" id="logout-btn">Logout</button>
+                    </div>
+                </div>
+
+                <div class="search-container">
+                    <input type="text" id="post-search" class="search-bar" placeholder="Search posts...">
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-filter="all">All Posts</button>
+                        <button class="filter-btn" data-filter="following">Following</button>
+                        <button class="filter-btn" data-filter="followers">Followers</button>
+                    </div>
+                </div>
+
+                <div class="create-post">
+                    <h3>Create a Post</h3>
+                    <textarea id="post-content" placeholder="What's on your mind?"></textarea>
+                    <div class="post-options">
+                        <button class="post-option-btn" id="add-image-btn">📷 Add Image</button>
+                    </div>
+                    <img id="image-preview" class="image-preview">
+                    <div class="flex justify-between mt-2">
+                        <button class="btn btn-secondary" id="save-draft-btn">Save Draft</button>
+                        <button id="post-submit" class="btn btn-primary">Post</button>
+                    </div>
+                </div>
+
+                <h3>Community Posts</h3>
+                <div id="community-posts-container">
+                    <p id="no-posts-message">No posts yet. Be the first to post!</p>
+                </div>
+
+                <button id="load-more-btn" class="btn btn-outline w-full mt-4 hidden">Load More Posts</button>
+
+                <h3>Your Activity</h3>
+                <div id="user-posts-container">
+                    <p>You haven't created any posts yet.</p>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div class="page" id="profile-page">
+                <div class="profile-header">
+                    <img id="profile-avatar" class="profile-avatar" src="https://via.placeholder.com/120" alt="Profile">
+                    <h2 id="profile-username"></h2>
+                    <p id="profile-bio" class="profile-bio">No bio yet.</p>
+                    <div class="profile-stats">
+                        <div class="stat" id="posts-stat">
+                            <div class="stat-value" id="post-count">0</div>
+                            <div class="stat-label">Posts</div>
+                        </div>
+                        <div class="stat" id="followers-stat">
+                            <div class="stat-value" id="follower-count">0</div>
+                            <div class="stat-label">Followers</div>
+                        </div>
+                        <div class="stat" id="following-stat">
+                            <div class="stat-value" id="following-count">0</div>
+                            <div class="stat-label">Following</div>
+                        </div>
+                    </div>
+                    <div class="badges-container" id="badges-container"></div>
+                    <div class="flex gap-2 mt-2">
+                        <button class="btn btn-primary" id="edit-profile-btn">Edit Profile</button>
+                        <button class="btn btn-danger" id="delete-account-btn">Delete Account</button>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" data-tab="posts">Posts</div>
+                    <div class="tab" data-tab="following">Following</div>
+                    <div class="tab" data-tab="followers">Followers</div>
+                </div>
+
+                <div class="profile-content-section active" id="profile-posts-container">
+                    <p>No posts yet.</p>
+                </div>
+
+                <div class="profile-content-section" id="following-container">
+                    <div class="follow-list"></div>
+                </div>
+
+                <div class="profile-content-section" id="followers-container">
+                    <div class="follow-list"></div>
+                </div>
+            </div>
+
+            <!-- Edit Profile Page -->
+            <div class="page" id="edit-profile-page">
+                <div class="auth-form">
+                    <h2>Edit Profile</h2>
+                    <div class="form-group text-center">
+                        <img id="edit-avatar" class="profile-avatar" src="https://via.placeholder.com/120" alt="Profile">
+                        <input type="file" id="avatar-upload" accept="image/*" class="hidden">
+                        <button class="btn btn-outline mt-2" id="change-avatar-btn">Change Avatar</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="edit-username" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Bio</label>
+                        <textarea id="edit-bio" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn btn-secondary" id="cancel-edit-btn">Cancel</button>
+                        <button class="btn btn-primary" id="save-profile-btn">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings-page">
+                <div class="auth-form">
+                    <h2>Settings</h2>
+                    
+                    <div class="settings-option">
+                        <div>
+                            <h3>Dark Mode</h3>
+                            <p>Toggle between light and dark theme</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="dark-mode-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    
+                    <div class="settings-option">
+                        <div>
+                            <h3>Theme Color</h3>
+                            <p>Choose your preferred color scheme</p>
+                        </div>
+                        <div class="theme-options">
+                            <div class="theme-option theme-default active" data-theme="default"></div>
+                            <div class="theme-option theme-dark" data-theme="dark"></div>
+                            <div class="theme-option theme-ocean" data-theme="ocean"></div>
+                            <div class="theme-option theme-forest" data-theme="forest"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-option">
+                        <div>
+                            <h3>Export Data</h3>
+                            <p>Download all your posts as JSON</p>
+                        </div>
+                        <button class="btn btn-secondary" id="export-data-btn">Export</button>
+                    </div>
+                    
+                    <div class="settings-option">
+                        <div>
+                            <h3>Import Demo Data</h3>
+                            <p>Load sample posts to explore</p>
+                        </div>
+                        <button class="btn btn-secondary" id="import-demo-btn">Import</button>
+                    </div>
+                    
+                    <div class="flex gap-2 mt-4">
+                        <button class="btn btn-secondary" id="back-to-dashboard-btn">Back to Dashboard</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Drafts Page -->
+            <div class="page" id="drafts-page">
+                <div class="dashboard-header">
+                    <h2>Your Drafts</h2>
+                    <button class="btn btn-secondary" id="back-to-dashboard-from-drafts">Back to Dashboard</button>
+                </div>
+
+                <div id="drafts-container" class="drafts-container">
+                    <p>No drafts saved yet.</p>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div class="page" id="analytics-page">
+                <div class="dashboard-header">
+                    <h2>Your Analytics</h2>
+                    <button class="btn btn-secondary" id="back-to-dashboard-from-analytics">Back to Dashboard</button>
+                </div>
+                
+                <div class="analytics-container">
+                    <h3>Post Activity</h3>
+                    <div class="chart-container">
+                        <canvas id="post-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analytics-container">
+                    <h3>Engagement Stats</h3>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <div class="stat-value" id="total-likes">0</div>
+                            <div class="stat-label">Total Likes</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="total-comments">0</div>
+                            <div class="stat-label">Total Comments</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="avg-engagement">0</div>
+                            <div class="stat-label">Avg. Engagement</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="analytics-container">
+                    <h3>Achievements</h3>
+                    <div class="badges-container" id="analytics-badges"></div>
+                </div>
+            </div>
+
+            <!-- Admin Login -->
+            <div class="page" id="admin-login-page">
+                <div class="auth-form">
+                    <h2>Admin Login</h2>
+                    <div class="form-group">
+                        <label>Admin Email</label>
+                        <input type="email" id="admin-email" class="form-control" placeholder="admin@techsphere.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <div class="password-container">
+                            <input type="password" id="admin-password" class="form-control" placeholder="••••••••">
+                            <span class="toggle-password" id="toggle-admin-password">👁️</span>
+                        </div>
+                    </div>
+                    <button id="admin-login-submit" class="btn btn-primary">Login</button>
+                    <div class="form-footer">
+                        <p>Not an admin? <a href="#" id="back-to-user-login">User login</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div class="page" id="admin-dashboard-page">
+                <div class="dashboard-header">
+                    <h2>Admin Dashboard</h2>
+                    <button class="btn btn-secondary" id="admin-logout-btn">Logout</button>
+                </div>
+
+                <div class="search-container">
+                    <input type="text" id="admin-search" class="search-bar" placeholder="Search users or posts...">
+                </div>
+
+                <div class="admin-panel">
+                    <div class="flex justify-between items-center">
+                        <h3>Manage Users</h3>
+                        <button class="btn btn-secondary" id="add-demo-users-btn">Add Demo Users</button>
+                    </div>
+                    <div id="admin-users-container">
+                        <p>No users registered yet.</p>
+                    </div>
+                </div>
+
+                <div class="admin-panel">
+                    <div class="flex justify-between items-center">
+                        <h3>Manage Posts</h3>
+                        <button class="btn btn-secondary" id="add-demo-posts-btn">Add Demo Posts</button>
+                    </div>
+                    <div id="admin-posts-container">
+                        <p>No posts created yet.</p>
+                    </div>
+                </div>
+
+                <div class="admin-panel">
+                    <h3>Platform Analytics</h3>
+                    <div class="chart-container">
+                        <canvas id="admin-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="image-upload-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upload Image</h3>
+                <button class="modal-close" id="close-image-modal">&times;</button>
+            </div>
+            <input type="file" id="post-image-upload" accept="image/*">
+            <div class="flex gap-2 mt-4">
+                <button class="btn btn-secondary" id="cancel-image-upload">Cancel</button>
+                <button class="btn btn-primary" id="confirm-image-upload">Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="draft-saved-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Draft Saved</h3>
+                <button class="modal-close" id="close-draft-modal">&times;</button>
+            </div>
+            <p>Your draft has been saved successfully.</p>
+            <button class="btn btn-primary w-full mt-4" id="ok-draft-btn">OK</button>
+        </div>
+    </div>
+
+    <div class="modal" id="delete-account-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Delete Account</h3>
+                <button class="modal-close" id="close-delete-modal">&times;</button>
+            </div>
+            <p>Are you sure you want to delete your account? This action cannot be undone.</p>
+            <div class="form-group mt-4">
+                <label>Enter your password to confirm:</label>
+                <input type="password" id="confirm-delete-password" class="form-control" placeholder="••••••••">
+            </div>
+            <div class="flex gap-2 mt-4">
+                <button class="btn btn-secondary w-full" id="cancel-delete-btn">Cancel</button>
+                <button class="btn btn-danger w-full" id="confirm-delete-btn">Delete Account</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === STATE MANAGEMENT ===
+        let currentUser = null;
+        let isAdmin = false;
+        let posts = [];
+        let users = [];
+        let drafts = [];
+        let following = {};
+        let theme = localStorage.getItem('theme') || 'default';
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+        const adminUser = { 
+            email: 'admin@techsphere.com', 
+            password: 'admin123',
+            id: 'admin-1',
+            username: 'admin',
+            avatar: '',
+            bio: 'Platform Administrator',
+            level: 10,
+            badges: ['admin-badge']
+        };
+
+        // Demo data
+        const demoUsers = [
+            { id: 'user-1', username: 'techguru', email: 'techguru@example.com', password: 'demo123', avatar: '', bio: 'Technology enthusiast', level: 3, badges: ['early-adopter'] },
+            { id: 'user-2', username: 'coder123', email: 'coder@example.com', password: 'demo123', avatar: '', bio: 'Full stack developer', level: 5, badges: ['pro-coder', 'active-user'] },
+            { id: 'user-3', username: 'designqueen', email: 'design@example.com', password: 'demo123', avatar: '', bio: 'UI/UX Designer', level: 2, badges: ['creative-soul'] }
+        ];
+
+        const demoPosts = [
+            {
+                id: 'post-1',
+                userId: 'user-1',
+                username: 'techguru',
+                content: 'Just discovered this amazing new JavaScript framework! Has anyone tried it yet?',
+                likes: ['user-2', 'user-3'],
+                comments: [
+                    { userId: 'user-2', username: 'coder123', content: 'Yes! It\'s awesome for state management.', createdAt: new Date(Date.now() - 3600000) }
+                ],
+                createdAt: new Date(Date.now() - 86400000),
+                image: ''
+            },
+            {
+                id: 'post-2',
+                userId: 'user-2',
+                username: 'coder123',
+                content: 'Check out my new open source project! Contributions welcome :)',
+                likes: ['user-1'],
+                comments: [],
+                createdAt: new Date(Date.now() - 172800000),
+                image: ''
+            }
+        ];
+
+        const badges = {
+            'newbie': { name: 'Newbie', description: 'Joined the community' },
+            'active-user': { name: 'Active User', description: 'Posted 5 times' },
+            'pro-coder': { name: 'Pro Coder', description: 'Received 10 likes on a post' },
+            'early-adopter': { name: 'Early Adopter', description: 'Joined in the first month' },
+            'creative-soul': { name: 'Creative Soul', description: 'Posted with images' },
+            'admin-badge': { name: 'Admin', description: 'Platform administrator' }
+        };
+
+        // === STORAGE UTILITIES ===
+        function saveUserToStorage(user, admin = false) {
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            localStorage.setItem('isAdmin', admin);
+            if (document.getElementById('remember-me').checked) {
+                localStorage.setItem('rememberedUser', JSON.stringify({ email: user.email }));
+            }
+        }
+
+        function getUserFromStorage() {
+            const user = localStorage.getItem('currentUser');
+            const admin = localStorage.getItem('isAdmin') === 'true';
+            return {
+                user: user ? JSON.parse(user) : null,
+                isAdmin: admin
+            };
+        }
+
+        function clearUserFromStorage() {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('isAdmin');
+        }
+
+        function savePostsToStorage() {
+            localStorage.setItem('posts', JSON.stringify(posts));
+            checkAchievements();
+        }
+
+        function saveUsersToStorage() {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        function saveDraftsToStorage() {
+            localStorage.setItem('drafts', JSON.stringify(drafts));
+        }
+
+        function saveFollowingToStorage() {
+            localStorage.setItem('following', JSON.stringify(following));
+        }
+
+        function saveThemeToStorage() {
+            localStorage.setItem('theme', theme);
+            localStorage.setItem('darkMode', darkMode);
+        }
+
+        // === DOM ELEMENTS ===
+        const pages = {
+            home: document.getElementById('home-page'),
+            login: document.getElementById('login-page'),
+            register: document.getElementById('register-page'),
+            dashboard: document.getElementById('dashboard-page'),
+            profile: document.getElementById('profile-page'),
+            editProfile: document.getElementById('edit-profile-page'),
+            settings: document.getElementById('settings-page'),
+            drafts: document.getElementById('drafts-page'),
+            analytics: document.getElementById('analytics-page'),
+            adminLogin: document.getElementById('admin-login-page'),
+            adminDashboard: document.getElementById('admin-dashboard-page')
+        };
+
+        const navLinks = {
+            home: document.getElementById('nav-home'),
+            login: document.getElementById('nav-login'),
+            register: document.getElementById('nav-register'),
+            homeLogo: document.getElementById('home-link'),
+            themeToggle: document.getElementById('theme-toggle')
+        };
+
+        const authElements = {
+            loginEmail: document.getElementById('login-email'),
+            loginPassword: document.getElementById('login-password'),
+            loginSubmit: document.getElementById('login-submit'),
+            registerUsername: document.getElementById('register-username'),
+            registerEmail: document.getElementById('register-email'),
+            registerPassword: document.getElementById('register-password'),
+            registerSubmit: document.getElementById('register-submit'),
+            adminEmail: document.getElementById('admin-email'),
+            adminPassword: document.getElementById('admin-password'),
+            adminLoginSubmit: document.getElementById('admin-login-submit'),
+            showRegister: document.getElementById('show-register'),
+            showLogin: document.getElementById('show-login'),
+            showAdminLogin: document.getElementById('show-admin-login'),
+            backToUserLogin: document.getElementById('back-to-user-login'),
+            rememberMe: document.getElementById('remember-me'),
+            toggleLoginPassword: document.getElementById('toggle-login-password'),
+            toggleRegisterPassword: document.getElementById('toggle-register-password'),
+            toggleAdminPassword: document.getElementById('toggle-admin-password'),
+            usernameError: document.getElementById('username-error'),
+            emailError: document.getElementById('email-error'),
+            passwordError: document.getElementById('password-error'),
+            passwordStrength: document.getElementById('password-strength')
+        };
+
+        const postElements = {
+            postContent: document.getElementById('post-content'),
+            postSubmit: document.getElementById('post-submit'),
+            communityPostsContainer: document.getElementById('community-posts-container'),
+            userPostsContainer: document.getElementById('user-posts-container'),
+            profilePostsContainer: document.getElementById('profile-posts-container'),
+            adminPostsContainer: document.getElementById('admin-posts-container'),
+            noPostsMessage: document.getElementById('no-posts-message'),
+            adminUsersContainer: document.getElementById('admin-users-container'),
+            addImageBtn: document.getElementById('add-image-btn'),
+            imagePreview: document.getElementById('image-preview'),
+            saveDraftBtn: document.getElementById('save-draft-btn'),
+            loadMoreBtn: document.getElementById('load-more-btn'),
+            postSearch: document.getElementById('post-search'),
+            filterButtons: document.querySelectorAll('.filter-btn'),
+            imageUploadModal: document.getElementById('image-upload-modal'),
+            closeImageModal: document.getElementById('close-image-modal'),
+            cancelImageUpload: document.getElementById('cancel-image-upload'),
+            confirmImageUpload: document.getElementById('confirm-image-upload'),
+            postImageUpload: document.getElementById('post-image-upload'),
+            draftSavedModal: document.getElementById('draft-saved-modal'),
+            closeDraftModal: document.getElementById('close-draft-modal'),
+            okDraftBtn: document.getElementById('ok-draft-btn'),
+            draftsContainer: document.getElementById('drafts-container'),
+            deleteAccountModal: document.getElementById('delete-account-modal'),
+            closeDeleteModal: document.getElementById('close-delete-modal'),
+            cancelDeleteBtn: document.getElementById('cancel-delete-btn'),
+            confirmDeleteBtn: document.getElementById('confirm-delete-btn'),
+            confirmDeletePassword: document.getElementById('confirm-delete-password')
+        };
+
+        const userElements = {
+            usernameDisplay: document.getElementById('username-display'),
+            logoutBtn: document.getElementById('logout-btn'),
+            adminLogoutBtn: document.getElementById('admin-logout-btn'),
+            getStartedBtn: document.getElementById('get-started-btn'),
+            viewProfileBtn: document.getElementById('view-profile-btn'),
+            settingsBtn: document.getElementById('settings-btn'),
+            viewDraftsBtn: document.getElementById('view-drafts-btn'),
+            backToDashboardBtn: document.getElementById('back-to-dashboard-btn'),
+            backToDashboardFromDrafts: document.getElementById('back-to-dashboard-from-drafts'),
+            backToDashboardFromAnalytics: document.getElementById('back-to-dashboard-from-analytics'),
+            profileUsername: document.getElementById('profile-username'),
+            profileBio: document.getElementById('profile-bio'),
+            profileAvatar: document.getElementById('profile-avatar'),
+            editProfileBtn: document.getElementById('edit-profile-btn'),
+            deleteAccountBtn: document.getElementById('delete-account-btn'),
+            editUsername: document.getElementById('edit-username'),
+            editBio: document.getElementById('edit-bio'),
+            editAvatar: document.getElementById('edit-avatar'),
+            changeAvatarBtn: document.getElementById('change-avatar-btn'),
+            avatarUpload: document.getElementById('avatar-upload'),
+            cancelEditBtn: document.getElementById('cancel-edit-btn'),
+            saveProfileBtn: document.getElementById('save-profile-btn'),
+            postCount: document.getElementById('post-count'),
+            followerCount: document.getElementById('follower-count'),
+            followingCount: document.getElementById('following-count'),
+            badgesContainer: document.getElementById('badges-container'),
+            followingContainer: document.getElementById('following-container'),
+            followersContainer: document.getElementById('followers-container'),
+            darkModeToggle: document.getElementById('dark-mode-toggle'),
+            themeOptions: document.querySelectorAll('.theme-option'),
+            exportDataBtn: document.getElementById('export-data-btn'),
+            importDemoBtn: document.getElementById('import-demo-btn'),
+            addDemoUsersBtn: document.getElementById('add-demo-users-btn'),
+            addDemoPostsBtn: document.getElementById('add-demo-posts-btn'),
+            adminSearch: document.getElementById('admin-search'),
+            totalLikes: document.getElementById('total-likes'),
+            totalComments: document.getElementById('total-comments'),
+            avgEngagement: document.getElementById('avg-engagement'),
+            analyticsBadges: document.getElementById('analytics-badges'),
+            postsStat: document.getElementById('posts-stat'),
+            followersStat: document.getElementById('followers-stat'),
+            followingStat: document.getElementById('following-stat')
+        };
+
+        // === EVENT LISTENERS ===
+        // Navigation
+        navLinks.home.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('home');
+        });
+        navLinks.login.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('login');
+        });
+        navLinks.register.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('register');
+        });
+        navLinks.homeLogo.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('home');
+        });
+        navLinks.themeToggle.addEventListener('click', toggleDarkMode);
+
+        // Auth Links
+        authElements.showRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('register');
+        });
+        authElements.showLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('login');
+        });
+        authElements.showAdminLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('adminLogin');
+        });
+        authElements.backToUserLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('login');
+        });
+        userElements.getStartedBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('register');
+        });
+
+        // Auth Forms
+        authElements.loginSubmit.addEventListener('click', loginUser);
+        authElements.registerSubmit.addEventListener('click', registerUser);
+        authElements.adminLoginSubmit.addEventListener('click', loginAdmin);
+        authElements.toggleLoginPassword.addEventListener('click', () => togglePasswordVisibility('login-password'));
+        authElements.toggleRegisterPassword.addEventListener('click', () => togglePasswordVisibility('register-password'));
+        authElements.toggleAdminPassword.addEventListener('click', () => togglePasswordVisibility('admin-password'));
+        authElements.registerPassword.addEventListener('input', checkPasswordStrength);
+
+        // Posts
+        postElements.postSubmit.addEventListener('click', createPost);
+        postElements.addImageBtn.addEventListener('click', showImageUploadModal);
+        postElements.closeImageModal.addEventListener('click', hideImageUploadModal);
+        postElements.cancelImageUpload.addEventListener('click', hideImageUploadModal);
+        postElements.confirmImageUpload.addEventListener('click', handleImageUpload);
+        postElements.postImageUpload.addEventListener('change', previewImage);
+        postElements.saveDraftBtn.addEventListener('click', saveDraft);
+        postElements.closeDraftModal.addEventListener('click', hideDraftSavedModal);
+        postElements.okDraftBtn.addEventListener('click', hideDraftSavedModal);
+        postElements.loadMoreBtn.addEventListener('click', loadMorePosts);
+        postElements.postSearch.addEventListener('input', filterPosts);
+        postElements.filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                postElements.filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filterPosts();
+            });
+        });
+
+        // Profile
+        userElements.viewProfileBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('profile');
+            renderProfile(currentUser.id);
+        });
+        userElements.settingsBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('settings');
+        });
+        userElements.viewDraftsBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('drafts');
+            renderDrafts();
+        });
+        userElements.editProfileBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('editProfile');
+            populateEditProfile();
+        });
+        userElements.deleteAccountBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            postElements.deleteAccountModal.classList.add('active');
+        });
+        userElements.changeAvatarBtn.addEventListener('click', () => userElements.avatarUpload.click());
+        userElements.avatarUpload.addEventListener('change', handleAvatarUpload);
+        userElements.cancelEditBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('profile');
+        });
+        userElements.saveProfileBtn.addEventListener('click', saveProfile);
+        userElements.backToDashboardBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('dashboard');
+        });
+        userElements.backToDashboardFromDrafts.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('dashboard');
+        });
+        userElements.backToDashboardFromAnalytics.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('dashboard');
+        });
+        postElements.closeDeleteModal.addEventListener('click', () => {
+            postElements.deleteAccountModal.classList.remove('active');
+        });
+        postElements.cancelDeleteBtn.addEventListener('click', () => {
+            postElements.deleteAccountModal.classList.remove('active');
+        });
+        postElements.confirmDeleteBtn.addEventListener('click', deleteAccount);
+
+        // Profile tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs and sections
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.profile-content-section').forEach(s => s.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding section
+                this.classList.add('active');
+                const tabName = this.getAttribute('data-tab');
+                if (tabName === 'posts') {
+                    document.getElementById('profile-posts-container').classList.add('active');
+                } else if (tabName === 'following') {
+                    document.getElementById('following-container').classList.add('active');
+                    renderFollowingList();
+                } else if (tabName === 'followers') {
+                    document.getElementById('followers-container').classList.add('active');
+                    renderFollowersList();
+                }
+            });
+        });
+
+        // Stats click handlers
+        userElements.postsStat.addEventListener('click', () => {
+            document.querySelector('.tab[data-tab="posts"]').click();
+        });
+        userElements.followersStat.addEventListener('click', () => {
+            document.querySelector('.tab[data-tab="followers"]').click();
+        });
+        userElements.followingStat.addEventListener('click', () => {
+            document.querySelector('.tab[data-tab="following"]').click();
+        });
+
+        // Settings
+        userElements.darkModeToggle.addEventListener('change', toggleDarkMode);
+        userElements.themeOptions.forEach(option => {
+            option.addEventListener('click', () => changeTheme(option.dataset.theme));
+        });
+        userElements.exportDataBtn.addEventListener('click', exportUserData);
+        userElements.importDemoBtn.addEventListener('click', importDemoData);
+
+        // Admin
+        userElements.addDemoUsersBtn.addEventListener('click', addDemoUsers);
+        userElements.addDemoPostsBtn.addEventListener('click', addDemoPosts);
+        userElements.adminSearch.addEventListener('input', filterAdminContent);
+
+        // Logout
+        userElements.logoutBtn.addEventListener('click', logoutUser);
+        userElements.adminLogoutBtn.addEventListener('click', logoutAdmin);
+
+        // === FUNCTIONS ===
+        function showPage(pageName) {
+            // Hide all pages
+            Object.values(pages).forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show requested page
+            pages[pageName].classList.add('active');
+            
+            // Update navigation
+            updateNavigation();
+            
+            // Load data if needed
+            switch(pageName) {
+                case 'dashboard':
+                    renderAllPosts();
+                    renderUserPosts();
+                    break;
+                case 'profile':
+                    renderProfile(currentUser.id);
+                    break;
+                case 'drafts':
+                    renderDrafts();
+                    break;
+                case 'analytics':
+                    renderAnalytics();
+                    break;
+                case 'adminDashboard':
+                    renderAdminUsers();
+                    renderAdminPosts();
+                    renderAdminAnalytics();
+                    break;
+            }
+        }
+
+        function updateNavigation() {
+            const navContainer = document.getElementById('nav-links');
+            
+            if (currentUser) {
+                navContainer.innerHTML = `
+                    <a href="#" id="nav-dashboard">Dashboard</a>
+                    <a href="#" id="nav-home">Home</a>
+                    <button id="theme-toggle" class="btn btn-outline">${darkMode ? '🌞' : '🌓'}</button>
+                `;
+                document.getElementById('nav-dashboard').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPage('dashboard');
+                });
+            } else if (isAdmin) {
+                navContainer.innerHTML = `
+                    <a href="#" id="nav-admin-dashboard">Admin</a>
+                    <a href="#" id="nav-home">Home</a>
+                    <button id="theme-toggle" class="btn btn-outline">${darkMode ? '🌞' : '🌓'}</button>
+                `;
+                document.getElementById('nav-admin-dashboard').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPage('adminDashboard');
+                });
+            } else {
+                navContainer.innerHTML = `
+                    <a href="#" id="nav-home">Home</a>
+                    <a href="#" id="nav-login">Login</a>
+                    <a href="#" id="nav-register">Register</a>
+                    <button id="theme-toggle" class="btn btn-outline">${darkMode ? '🌞' : '🌓'}</button>
+                `;
+                document.getElementById('nav-home').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPage('home');
+                });
+                document.getElementById('nav-login').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPage('login');
+                });
+                document.getElementById('nav-register').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showPage('register');
+                });
+            }
+            
+            // Reattach home link
+            document.getElementById('nav-home').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('home');
+            });
+        }
+
+        function togglePasswordVisibility(fieldId) {
+            const field = document.getElementById(fieldId);
+            const toggle = document.getElementById(`toggle-${fieldId}`);
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                toggle.textContent = '👁️';
+            } else {
+                field.type = 'password';
+                toggle.textContent = '👁️';
+            }
+        }
+
+        function checkPasswordStrength() {
+            const password = authElements.registerPassword.value;
+            let strength = 0;
+            
+            // Length check
+            if (password.length >= 8) strength++;
+            if (password.length >= 12) strength++;
+            
+            // Complexity checks
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            // Update strength meter
+            authElements.passwordStrength.className = 'password-strength';
+            authElements.passwordStrength.classList.add(`strength-${Math.min(strength, 4)}`);
+        }
+
+        function loginUser() {
+            const email = authElements.loginEmail.value;
+            const password = authElements.loginPassword.value;
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            if (user) {
+                currentUser = user;
+                saveUserToStorage(user, false);
+                userElements.usernameDisplay.textContent = user.username;
+                showPage('dashboard');
+            } else {
+                alert('Invalid email or password');
+            }
+        }
+
+        function registerUser() {
+            const username = authElements.registerUsername.value.trim();
+            const email = authElements.registerEmail.value.trim();
+            const password = authElements.registerPassword.value;
+            
+            // Validation
+            let isValid = true;
+            
+            if (!username) {
+                authElements.usernameError.textContent = 'Username is required';
+                authElements.usernameError.classList.remove('hidden');
+                isValid = false;
+            } else if (username.length < 3) {
+                authElements.usernameError.textContent = 'Username must be at least 3 characters';
+                authElements.usernameError.classList.remove('hidden');
+                isValid = false;
+            } else {
+                authElements.usernameError.classList.add('hidden');
+            }
+            
+            if (!email) {
+                authElements.emailError.textContent = 'Email is required';
+                authElements.emailError.classList.remove('hidden');
+                isValid = false;
+            } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+                authElements.emailError.textContent = 'Please enter a valid email';
+                authElements.emailError.classList.remove('hidden');
+                isValid = false;
+            } else {
+                authElements.emailError.classList.add('hidden');
+            }
+            
+            if (!password) {
+                authElements.passwordError.textContent = 'Password is required';
+                authElements.passwordError.classList.remove('hidden');
+                isValid = false;
+            } else if (password.length < 8) {
+                authElements.passwordError.textContent = 'Password must be at least 8 characters';
+                authElements.passwordError.classList.remove('hidden');
+                isValid = false;
+            } else {
+                authElements.passwordError.classList.add('hidden');
+            }
+            
+            if (!isValid) return;
+            
+            if (users.some(u => u.email === email)) {
+                authElements.emailError.textContent = 'Email already registered';
+                authElements.emailError.classList.remove('hidden');
+                return;
+            }
+            
+            if (users.some(u => u.username === username)) {
+                authElements.usernameError.textContent = 'Username already taken';
+                authElements.usernameError.classList.remove('hidden');
+                return;
+            }
+            
+            const newUser = {
+                id: 'user-' + Date.now(),
+                username,
+                email,
+                password,
+                avatar: '',
+                bio: '',
+                level: 1,
+                badges: ['newbie'],
+                createdAt: new Date()
+            };
+            
+            users.push(newUser);
+            saveUsersToStorage();
+            
+            // Initialize following data
+            if (!following[newUser.id]) {
+                following[newUser.id] = [];
+            }
+            saveFollowingToStorage();
+            
+            currentUser = newUser;
+            saveUserToStorage(newUser, false);
+            userElements.usernameDisplay.textContent = username;
+            showPage('dashboard');
+            
+            // Clear form
+            authElements.registerUsername.value = '';
+            authElements.registerEmail.value = '';
+            authElements.registerPassword.value = '';
+        }
+
+        function loginAdmin() {
+            const email = authElements.adminEmail.value;
+            const password = authElements.adminPassword.value;
+            
+            if (email === adminUser.email && password === adminUser.password) {
+                isAdmin = true;
+                currentUser = adminUser;
+                saveUserToStorage(adminUser, true);
+                showPage('adminDashboard');
+            } else {
+                alert('Invalid admin credentials');
+            }
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            isAdmin = false;
+            clearUserFromStorage();
+            showPage('home');
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            currentUser = null;
+            clearUserFromStorage();
+            showPage('home');
+        }
+
+        function createPost() {
+            const content = postElements.postContent.value.trim();
+            const image = postElements.imagePreview.src;
+            
+            if (!content && !image) {
+                alert('Please enter some content or add an image for your post');
+                return;
+            }
+            
+            const newPost = {
+                id: 'post-' + Date.now(),
+                userId: currentUser.id,
+                username: currentUser.username,
+                content,
+                likes: [],
+                comments: [],
+                createdAt: new Date(),
+                image: image.includes('base64') ? image : ''
+            };
+            
+            posts.unshift(newPost);
+            savePostsToStorage();
+            
+            // Clear form
+            postElements.postContent.value = '';
+            postElements.imagePreview.src = '';
+            postElements.imagePreview.style.display = 'none';
+            
+            renderAllPosts();
+            renderUserPosts();
+            
+            // Check for achievements
+            checkAchievements();
+            
+            // Hide "no posts" message if it exists
+            if (postElements.noPostsMessage) {
+                postElements.noPostsMessage.style.display = 'none';
+            }
+        }
+
+        function renderAllPosts(filter = 'all', searchQuery = '') {
+            let filteredPosts = [...posts];
+            
+            // Apply filter
+            if (filter === 'following' && currentUser) {
+                filteredPosts = filteredPosts.filter(post => 
+                    following[currentUser.id]?.includes(post.userId) || post.userId === currentUser.id
+                );
+            } else if (filter === 'followers' && currentUser) {
+                // Show posts from users who follow the current user
+                const followers = Object.keys(following).filter(userId => 
+                    following[userId].includes(currentUser.id)
+                );
+                filteredPosts = filteredPosts.filter(post => 
+                    followers.includes(post.userId) || post.userId === currentUser.id
+                );
+            }
+            
+            // Apply search
+            if (searchQuery) {
+                const query = searchQuery.toLowerCase();
+                filteredPosts = filteredPosts.filter(post => 
+                    post.content.toLowerCase().includes(query) || 
+                    post.username.toLowerCase().includes(query)
+                );
+            }
+            
+            if (filteredPosts.length === 0) {
+                postElements.communityPostsContainer.innerHTML = '<p>No posts found matching your criteria.</p>';
+                postElements.loadMoreBtn.classList.add('hidden');
+                return;
+            }
+            
+            // Only show first 5 posts initially
+            const postsToShow = filteredPosts.slice(0, 5);
+            const hasMore = filteredPosts.length > 5;
+            
+            postElements.communityPostsContainer.innerHTML = postsToShow.map(post => renderPost(post)).join('');
+            postElements.loadMoreBtn.classList.toggle('hidden', !hasMore);
+            
+            // Add event listeners
+            addPostEventListeners();
+        }
+
+        function renderPost(post) {
+            const isLiked = currentUser && post.likes.includes(currentUser.id);
+            const timeAgo = getTimeAgo(post.createdAt);
+            const commentsCount = post.comments.length;
+            const likesCount = post.likes.length;
+            
+            // Get user data
+            const user = users.find(u => u.id === post.userId) || adminUser;
+            const isFollowing = currentUser && following[currentUser.id]?.includes(post.userId);
+            
+            return `
+                <div class="post-card" data-post-id="${post.id}">
+                    <div class="post-header">
+                        <div class="post-avatar" style="background-image: url(${user.avatar || ''})">${user.avatar ? '' : user.username.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <strong>${post.username}</strong>
+                            <div class="timestamp">${timeAgo}</div>
+                        </div>
+                        ${post.userId !== currentUser?.id && currentUser ? `
+                        <button class="btn btn-outline follow-btn" style="margin-left: auto;" onclick="toggleFollow('${post.userId}')">
+                            ${isFollowing ? 'Unfollow' : 'Follow'}
+                        </button>
+                        ` : ''}
+                    </div>
+                    <div class="post-content">
+                        <p>${post.content}</p>
+                        ${post.image ? `<img src="${post.image}" class="post-image" alt="Post image">` : ''}
+                    </div>
+                    <div class="post-actions">
+                        <div class="post-action like-btn ${isLiked ? 'liked' : ''}">
+                            ${isLiked ? '❤️' : '🤍'} <span>${likesCount}</span> Likes
+                        </div>
+                        <div class="post-action comment-btn">
+                            💬 ${commentsCount} Comments
+                        </div>
+                        ${post.userId === currentUser?.id ? `
+                        <div class="post-action edit-post-btn">
+                            ✏️ Edit
+                        </div>
+                        <div class="post-action delete-post-btn">
+                            🗑️ Delete
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="comment-section" id="comments-${post.id}" style="display: none;">
+                        ${post.comments.map(comment => renderComment(comment)).join('')}
+                        ${currentUser ? `
+                            <div class="comment-input">
+                                <input type="text" id="comment-input-${post.id}" placeholder="Add a comment..." maxlength="250">
+                                <button class="btn btn-primary add-comment-btn" data-post-id="${post.id}">Post</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderComment(comment) {
+            const timeAgo = getTimeAgo(comment.createdAt);
+            const user = users.find(u => u.id === comment.userId) || adminUser;
+            
+            return `
+                <div class="comment">
+                    <div class="comment-avatar" style="background-image: url(${user.avatar || ''})">${user.avatar ? '' : user.username.charAt(0).toUpperCase()}</div>
+                    <div class="comment-content">
+                        <strong>${comment.username}</strong>
+                        <p>${comment.content}</p>
+                        <div class="timestamp">${timeAgo}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addPostEventListeners() {
+            // Like buttons
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const postId = this.closest('.post-card').getAttribute('data-post-id');
+                    likePost(postId);
+                });
+            });
+            
+            // Comment buttons
+            document.querySelectorAll('.comment-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const postId = this.closest('.post-card').getAttribute('data-post-id');
+                    const commentsSection = document.getElementById(`comments-${postId}`);
+                    commentsSection.style.display = commentsSection.style.display === 'none' ? 'block' : 'none';
+                });
+            });
+            
+            // Edit buttons
+            document.querySelectorAll('.edit-post-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const postId = this.closest('.post-card').getAttribute('data-post-id');
+                    editPost(postId);
+                });
+            });
+            
+            // Delete buttons
+            document.querySelectorAll('.delete-post-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const postId = this.closest('.post-card').getAttribute('data-post-id');
+                    deletePost(postId);
+                });
+            });
+            
+            // Add comment buttons
+            if (currentUser) {
+                document.querySelectorAll('.add-comment-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const postId = this.getAttribute('data-post-id');
+                        const commentInput = document.getElementById(`comment-input-${postId}`);
+                        addComment(postId, commentInput.value);
+                        commentInput.value = '';
+                    });
+                });
+            }
+        }
+
+        function renderUserPosts() {
+            if (!currentUser) return;
+            
+            const userPosts = posts.filter(post => post.userId === currentUser.id);
+            
+            if (userPosts.length === 0) {
+                postElements.userPostsContainer.innerHTML = '<p>You haven\'t created any posts yet.</p>';
+                return;
+            }
+            
+            postElements.userPostsContainer.innerHTML = userPosts.map(post => renderPost(post)).join('');
+            addPostEventListeners();
+        }
+
+        function renderDrafts() {
+            if (!currentUser) return;
+            
+            const userDrafts = drafts.filter(draft => draft.userId === currentUser.id);
+            
+            if (userDrafts.length === 0) {
+                postElements.draftsContainer.innerHTML = '<p>No drafts saved yet.</p>';
+                return;
+            }
+            
+            postElements.draftsContainer.innerHTML = userDrafts.map(draft => `
+                <div class="draft-card" data-draft-id="${draft.id}">
+                    <p>${draft.content || '[No text content]'}</p>
+                    ${draft.image ? `<img src="${draft.image}" style="max-width: 100%; max-height: 200px; margin-top: 0.5rem; border-radius: 8px;">` : ''}
+                    <div class="timestamp" style="margin-top: 0.5rem;">${getTimeAgo(draft.createdAt)}</div>
+                    <div class="draft-actions">
+                        <button class="btn btn-primary" onclick="loadDraft('${draft.id}')">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteDraft('${draft.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadDraft(draftId) {
+            const draft = drafts.find(d => d.id === draftId);
+            if (!draft) return;
+            
+            postElements.postContent.value = draft.content || '';
+            if (draft.image) {
+                postElements.imagePreview.src = draft.image;
+                postElements.imagePreview.style.display = 'block';
+            } else {
+                postElements.imagePreview.src = '';
+                postElements.imagePreview.style.display = 'none';
+            }
+            
+            // Remove the draft
+            drafts = drafts.filter(d => d.id !== draftId);
+            saveDraftsToStorage();
+            
+            // Go back to dashboard
+            showPage('dashboard');
+        }
+
+        function deleteDraft(draftId) {
+            if (confirm('Are you sure you want to delete this draft?')) {
+                drafts = drafts.filter(d => d.id !== draftId);
+                saveDraftsToStorage();
+                renderDrafts();
+            }
+        }
+
+        function renderProfile(userId) {
+            const user = users.find(u => u.id === userId) || adminUser;
+            const userPosts = posts.filter(post => post.userId === userId);
+            const followersCount = Object.values(following).filter(followers => followers.includes(userId)).length;
+            const followingCount = following[userId]?.length || 0;
+            
+            userElements.profileUsername.textContent = user.username;
+            userElements.profileBio.textContent = user.bio || 'No bio yet.';
+            userElements.profileAvatar.src = user.avatar || 'https://via.placeholder.com/120';
+            userElements.postCount.textContent = userPosts.length;
+            userElements.followerCount.textContent = followersCount;
+            userElements.followingCount.textContent = followingCount;
+            
+            // Render badges
+            userElements.badgesContainer.innerHTML = user.badges?.map(badgeId => {
+                const badge = badges[badgeId];
+                return badge ? `<div class="badge" title="${badge.description}">${badge.name}</div>` : '';
+            }).join('') || '';
+            
+            // Render posts
+            if (userPosts.length === 0) {
+                document.getElementById('profile-posts-container').innerHTML = '<p>No posts yet.</p>';
+            } else {
+                document.getElementById('profile-posts-container').innerHTML = userPosts.map(post => renderPost(post)).join('');
+                addPostEventListeners();
+            }
+        }
+
+        function renderFollowingList() {
+            if (!currentUser) return;
+            
+            const followingList = following[currentUser.id] || [];
+            const container = document.querySelector('#following-container .follow-list');
+            
+            if (followingList.length === 0) {
+                container.innerHTML = '<p>You are not following anyone yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = followingList.map(userId => {
+                const user = users.find(u => u.id === userId) || adminUser;
+                const isFollowing = following[currentUser.id]?.includes(userId);
+                
+                return `
+                    <div class="follow-card">
+                        <div class="follow-avatar" style="background-image: url(${user.avatar || ''})">
+                            ${user.avatar ? '' : user.username.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="follow-name">${user.username}</div>
+                        <button class="btn btn-outline follow-btn" data-user-id="${user.id}" onclick="toggleFollow('${user.id}')">
+                            ${isFollowing ? 'Unfollow' : 'Follow'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFollowersList() {
+            if (!currentUser) return;
+            
+            const followers = Object.keys(following).filter(userId => 
+                following[userId].includes(currentUser.id)
+            );
+            const container = document.querySelector('#followers-container .follow-list');
+            
+            if (followers.length === 0) {
+                container.innerHTML = '<p>You have no followers yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = followers.map(userId => {
+                const user = users.find(u => u.id === userId) || adminUser;
+                const isFollowing = following[currentUser.id]?.includes(userId);
+                
+                return `
+                    <div class="follow-card">
+                        <div class="follow-avatar" style="background-image: url(${user.avatar || ''})">
+                            ${user.avatar ? '' : user.username.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="follow-name">${user.username}</div>
+                        <button class="btn btn-outline follow-btn" data-user-id="${user.id}" onclick="toggleFollow('${user.id}')">
+                            ${isFollowing ? 'Unfollow' : 'Follow'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleFollow(userId) {
+            if (!currentUser) return;
+            
+            if (!following[currentUser.id]) {
+                following[currentUser.id] = [];
+            }
+            
+            const index = following[currentUser.id].indexOf(userId);
+            if (index === -1) {
+                // Follow user
+                following[currentUser.id].push(userId);
+            } else {
+                // Unfollow user
+                following[currentUser.id].splice(index, 1);
+            }
+            
+            saveFollowingToStorage();
+            
+            // Update counts
+            const followersCount = Object.values(following).filter(followers => followers.includes(currentUser.id)).length;
+            const followingCount = following[currentUser.id]?.length || 0;
+            
+            userElements.followerCount.textContent = followersCount;
+            userElements.followingCount.textContent = followingCount;
+            
+            // Update lists
+            renderFollowingList();
+            renderFollowersList();
+            
+            // If on dashboard, refresh posts to reflect following filter
+            if (pages.dashboard.classList.contains('active')) {
+                renderAllPosts();
+            }
+        }
+
+        function populateEditProfile() {
+            userElements.editUsername.value = currentUser.username;
+            userElements.editBio.value = currentUser.bio || '';
+            userElements.editAvatar.src = currentUser.avatar || 'https://via.placeholder.com/120';
+        }
+
+        function saveProfile() {
+            const newUsername = userElements.editUsername.value.trim();
+            const newBio = userElements.editBio.value.trim();
+            
+            if (!newUsername) {
+                alert('Username cannot be empty');
+                return;
+            }
+            
+            // Check if username is already taken by another user
+            if (newUsername !== currentUser.username && users.some(u => u.username === newUsername && u.id !== currentUser.id)) {
+                alert('Username already taken');
+                return;
+            }
+            
+            currentUser.username = newUsername;
+            currentUser.bio = newBio;
+            
+            // Update all posts by this user
+            posts.forEach(post => {
+                if (post.userId === currentUser.id) {
+                    post.username = newUsername;
+                }
+            });
+            
+            saveUsersToStorage();
+            savePostsToStorage();
+            
+            // Update UI
+            userElements.usernameDisplay.textContent = newUsername;
+            showPage('profile');
+            renderProfile(currentUser.id);
+        }
+
+        function deleteAccount() {
+            const password = postElements.confirmDeletePassword.value;
+            
+            if (!password) {
+                alert('Please enter your password to confirm account deletion');
+                return;
+            }
+            
+            if (password !== currentUser.password) {
+                alert('Incorrect password');
+                return;
+            }
+            
+            if (confirm('Are you absolutely sure you want to delete your account? This cannot be undone.')) {
+                // Delete user
+                users = users.filter(u => u.id !== currentUser.id);
+                saveUsersToStorage();
+                
+                // Delete user's posts
+                posts = posts.filter(p => p.userId !== currentUser.id);
+                savePostsToStorage();
+                
+                // Delete user's drafts
+                drafts = drafts.filter(d => d.userId !== currentUser.id);
+                saveDraftsToStorage();
+                
+                // Remove from following data
+                delete following[currentUser.id];
+                Object.keys(following).forEach(id => {
+                    following[id] = following[id].filter(followedId => followedId !== currentUser.id);
+                });
+                saveFollowingToStorage();
+                
+                // Log out
+                logoutUser();
+                
+                // Close modal
+                postElements.deleteAccountModal.classList.remove('active');
+            }
+        }
+
+        function handleAvatarUpload() {
+            const file = userElements.avatarUpload.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentUser.avatar = e.target.result;
+                userElements.editAvatar.src = e.target.result;
+                userElements.profileAvatar.src = e.target.result;
+                
+                // Update all posts by this user
+                posts.forEach(post => {
+                    if (post.userId === currentUser.id) {
+                        // No need to update anything in post object for avatar
+                        // The post rendering will use the user's current avatar
+                    }
+                });
+                
+                saveUsersToStorage();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function likePost(postId) {
+            if (!currentUser) {
+                alert('Please login to like posts');
+                showPage('login');
+                return;
+            }
+            
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                const userIndex = post.likes.indexOf(currentUser.id);
+                
+                if (userIndex === -1) {
+                    // User hasn't liked the post yet - add like
+                    post.likes.push(currentUser.id);
+                } else {
+                    // User already liked the post - remove like
+                    post.likes.splice(userIndex, 1);
+                }
+                
+                savePostsToStorage();
+                
+                // Check for achievements
+                checkAchievements();
+                
+                // Update UI
+                if (pages.dashboard.classList.contains('active')) {
+                    renderAllPosts();
+                    renderUserPosts();
+                } else if (pages.profile.classList.contains('active')) {
+                    renderProfile(currentUser.id);
+                }
+                
+                // Add animation
+                const likeBtn = document.querySelector(`.post-card[data-post-id="${postId}"] .like-btn`);
+                likeBtn.style.animation = 'heartbeat 0.6s ease';
+                setTimeout(() => {
+                    likeBtn.style.animation = '';
+                }, 600);
+            }
+        }
+
+        function addComment(postId, content) {
+            if (!content.trim()) {
+                alert('Please enter a comment');
+                return;
+            }
+            
+            if (content.length > 250) {
+                alert('Comment must be 250 characters or less');
+                return;
+            }
+            
+            const post = posts.find(p => p.id === postId);
+            if (post) {
+                post.comments.push({
+                    userId: currentUser.id,
+                    username: currentUser.username,
+                    content: content.trim(),
+                    createdAt: new Date()
+                });
+                
+                savePostsToStorage();
+                
+                // Check for achievements
+                checkAchievements();
+                
+                // Update UI
+                if (pages.dashboard.classList.contains('active')) {
+                    renderAllPosts();
+                    renderUserPosts();
+                } else if (pages.profile.classList.contains('active')) {
+                    renderProfile(currentUser.id);
+                }
+            }
+        }
+
+        function editPost(postId) {
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            
+            // For simplicity, we'll just prompt for new content
+            const newContent = prompt('Edit your post:', post.content);
+            if (newContent !== null) {
+                post.content = newContent.trim();
+                post.createdAt = new Date(); // Update edit time
+                savePostsToStorage();
+                
+                // Update UI
+                if (pages.dashboard.classList.contains('active')) {
+                    renderAllPosts();
+                    renderUserPosts();
+                } else if (pages.profile.classList.contains('active')) {
+                    renderProfile(currentUser.id);
+                }
+            }
+        }
+
+        function deletePost(postId) {
+            if (confirm('Are you sure you want to delete this post?')) {
+                posts = posts.filter(p => p.id !== postId);
+                savePostsToStorage();
+                
+                // Update UI
+                if (pages.dashboard.classList.contains('active')) {
+                    renderAllPosts();
+                    renderUserPosts();
+                } else if (pages.profile.classList.contains('active')) {
+                    renderProfile(currentUser.id);
+                } else if (pages.adminDashboard.classList.contains('active')) {
+                    renderAdminPosts();
+                }
+            }
+        }
+
+        function showImageUploadModal() {
+            postElements.imageUploadModal.classList.add('active');
+        }
+
+        function hideImageUploadModal() {
+            postElements.imageUploadModal.classList.remove('active');
+        }
+
+        function previewImage() {
+            const file = postElements.postImageUpload.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                postElements.imagePreview.src = e.target.result;
+                postElements.imagePreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleImageUpload() {
+            hideImageUploadModal();
+        }
+
+        function saveDraft() {
+            const content = postElements.postContent.value.trim();
+            const image = postElements.imagePreview.src;
+            
+            if (!content && !image) {
+                alert('Nothing to save as draft');
+                return;
+            }
+            
+            const newDraft = {
+                id: 'draft-' + Date.now(),
+                userId: currentUser.id,
+                content,
+                image: image.includes('base64') ? image : '',
+                createdAt: new Date()
+            };
+            
+            drafts.push(newDraft);
+            saveDraftsToStorage();
+            
+            // Clear form
+            postElements.postContent.value = '';
+            postElements.imagePreview.src = '';
+            postElements.imagePreview.style.display = 'none';
+            
+            // Show confirmation
+            postElements.draftSavedModal.classList.add('active');
+        }
+
+        function hideDraftSavedModal() {
+            postElements.draftSavedModal.classList.remove('active');
+        }
+
+        function loadMorePosts() {
+            const currentFilter = document.querySelector('.filter-btn.active').dataset.filter;
+            const searchQuery = postElements.postSearch.value;
+            renderAllPosts(currentFilter, searchQuery, true);
+        }
+
+        function filterPosts() {
+            const filter = document.querySelector('.filter-btn.active').dataset.filter;
+            const searchQuery = postElements.postSearch.value;
+            renderAllPosts(filter, searchQuery);
+        }
+
+        function filterAdminContent() {
+            const query = userElements.adminSearch.value.toLowerCase();
+            
+            // Filter users
+            const filteredUsers = users.filter(user => 
+                user.username.toLowerCase().includes(query) || 
+                user.email.toLowerCase().includes(query)
+            );
+            
+            if (filteredUsers.length === 0) {
+                postElements.adminUsersContainer.innerHTML = '<p>No users found matching your search.</p>';
+            } else {
+                postElements.adminUsersContainer.innerHTML = filteredUsers.map(user => `
+                    <div class="admin-user" data-user-id="${user.id}">
+                        <div>
+                            <strong>${user.username}</strong>
+                            <div style="font-size: 0.8rem; color: var(--gray);">
+                                ${user.email}
+                            </div>
+                        </div>
+                        <div class="admin-actions">
+                            <button class="btn btn-danger" onclick="deleteUser('${user.id}')">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Filter posts
+            const filteredPosts = posts.filter(post => 
+                post.content.toLowerCase().includes(query) || 
+                post.username.toLowerCase().includes(query)
+            );
+            
+            if (filteredPosts.length === 0) {
+                postElements.adminPostsContainer.innerHTML = '<p>No posts found matching your search.</p>';
+            } else {
+                postElements.adminPostsContainer.innerHTML = filteredPosts.map(post => {
+                    const user = users.find(u => u.id === post.userId) || adminUser;
+                    return `
+                        <div class="admin-post" data-post-id="${post.id}">
+                            <div>
+                                <strong>${user.username}</strong>
+                                <p>${post.content}</p>
+                                <div style="font-size: 0.8rem; color: var(--gray);">
+                                    ${post.createdAt.toLocaleDateString()} • ${post.likes.length} likes • ${post.comments.length} comments
+                                </div>
+                            </div>
+                            <div class="admin-actions">
+                                <button class="btn btn-danger" onclick="deletePost('${post.id}')">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user and all their posts?')) {
+                // Delete user
+                users = users.filter(u => u.id !== userId);
+                saveUsersToStorage();
+                
+                // Delete user's posts
+                posts = posts.filter(p => p.userId !== userId);
+                savePostsToStorage();
+                
+                // Remove from following data
+                delete following[userId];
+                Object.keys(following).forEach(id => {
+                    following[id] = following[id].filter(followedId => followedId !== userId);
+                });
+                saveFollowingToStorage();
+                
+                renderAdminUsers();
+                renderAdminPosts();
+                
+                // If current user is deleted, log them out
+                if (currentUser && currentUser.id === userId) {
+                    logoutUser();
+                }
+            }
+        }
+
+        function addDemoUsers() {
+            demoUsers.forEach(user => {
+                if (!users.some(u => u.id === user.id)) {
+                    users.push(user);
+                    if (!following[user.id]) {
+                        following[user.id] = [];
+                    }
+                }
+            });
+            
+            saveUsersToStorage();
+            saveFollowingToStorage();
+            renderAdminUsers();
+        }
+
+        function addDemoPosts() {
+            demoPosts.forEach(post => {
+                if (!posts.some(p => p.id === post.id)) {
+                    posts.push(post);
+                }
+            });
+            
+            savePostsToStorage();
+            renderAdminPosts();
+        }
+
+        function renderAdminUsers() {
+            if (users.length === 0) {
+                postElements.adminUsersContainer.innerHTML = '<p>No users registered yet.</p>';
+                return;
+            }
+            
+            postElements.adminUsersContainer.innerHTML = users.map(user => `
+                <div class="admin-user" data-user-id="${user.id}">
+                    <div>
+                        <strong>${user.username}</strong>
+                        <div style="font-size: 0.8rem; color: var(--gray);">
+                            ${user.email}
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--gray);">
+                            Joined: ${user.createdAt?.toLocaleDateString() || 'N/A'}
+                        </div>
+                    </div>
+                    <div class="admin-actions">
+                        <button class="btn btn-danger" onclick="deleteUser('${user.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminPosts() {
+            if (posts.length === 0) {
+                postElements.adminPostsContainer.innerHTML = '<p>No posts created yet.</p>';
+                return;
+            }
+            
+            postElements.adminPostsContainer.innerHTML = posts.map(post => {
+                const user = users.find(u => u.id === post.userId) || adminUser;
+                return `
+                    <div class="admin-post" data-post-id="${post.id}">
+                        <div>
+                            <strong>${user.username}</strong>
+                            <p>${post.content}</p>
+                            ${post.image ? `<img src="${post.image}" style="max-width: 200px; max-height: 200px; margin-top: 0.5rem; border-radius: 4px;">` : ''}
+                            <div style="font-size: 0.8rem; color: var(--gray);">
+                                ${post.createdAt.toLocaleDateString()} • ${post.likes.length} likes • ${post.comments.length} comments
+                            </div>
+                        </div>
+                        <div class="admin-actions">
+                            <button class="btn btn-danger" onclick="deletePost('${post.id}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminAnalytics() {
+            const ctx = document.getElementById('admin-chart').getContext('2d');
+            
+            // Count posts per user
+            const userPostCounts = {};
+            users.forEach(user => {
+                userPostCounts[user.username] = posts.filter(p => p.userId === user.id).length;
+            });
+            
+            // Sort users by post count
+            const sortedUsers = Object.keys(userPostCounts).sort((a, b) => userPostCounts[b] - userPostCounts[a]);
+            const topUsers = sortedUsers.slice(0, 5);
+            const topCounts = topUsers.map(user => userPostCounts[user]);
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: topUsers,
+                    datasets: [{
+                        label: 'Number of Posts',
+                        data: topCounts,
+                        backgroundColor: [
+                            'rgba(255, 107, 107, 0.7)',
+                            'rgba(78, 205, 196, 0.7)',
+                            'rgba(255, 230, 109, 0.7)',
+                            'rgba(108, 117, 125, 0.7)',
+                            'rgba(41, 47, 54, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 107, 107, 1)',
+                            'rgba(78, 205, 196, 1)',
+                            'rgba(255, 230, 109, 1)',
+                            'rgba(108, 117, 125, 1)',
+                            'rgba(41, 47, 54, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderAnalytics() {
+            if (!currentUser) return;
+            
+            // Calculate stats
+            const userPosts = posts.filter(post => post.userId === currentUser.id);
+            const totalLikes = userPosts.reduce((sum, post) => sum + post.likes.length, 0);
+            const totalComments = userPosts.reduce((sum, post) => sum + post.comments.length, 0);
+            const avgEngagement = userPosts.length > 0 
+                ? ((totalLikes + totalComments) / userPosts.length).toFixed(1)
+                : 0;
+            
+            // Update stats
+            userElements.totalLikes.textContent = totalLikes;
+            userElements.totalComments.textContent = totalComments;
+            userElements.avgEngagement.textContent = avgEngagement;
+            
+            // Render badges
+            userElements.analyticsBadges.innerHTML = currentUser.badges?.map(badgeId => {
+                const badge = badges[badgeId];
+                return badge ? `<div class="badge" title="${badge.description}">${badge.name}</div>` : '';
+            }).join('') || '';
+            
+            // Render chart
+            const ctx = document.getElementById('post-chart').getContext('2d');
+            
+            // Group posts by month
+            const monthlyPosts = {};
+            userPosts.forEach(post => {
+                const monthYear = post.createdAt.toLocaleDateString('default', { month: 'short', year: 'numeric' });
+                if (!monthlyPosts[monthYear]) {
+                    monthlyPosts[monthYear] = 0;
+                }
+                monthlyPosts[monthYear]++;
+            });
+            
+            // Sort by date
+            const sortedMonths = Object.keys(monthlyPosts).sort((a, b) => {
+                return new Date(a) - new Date(b);
+            });
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sortedMonths,
+                    datasets: [{
+                        label: 'Posts per Month',
+                        data: sortedMonths.map(month => monthlyPosts[month]),
+                        backgroundColor: 'rgba(255, 107, 107, 0.2)',
+                        borderColor: 'rgba(255, 107, 107, 1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function checkAchievements() {
+            if (!currentUser) return;
+            
+            const userPosts = posts.filter(post => post.userId === currentUser.id);
+            const totalLikes = userPosts.reduce((sum, post) => sum + post.likes.length, 0);
+            const hasImagePosts = userPosts.some(post => post.image);
+            
+            // Check for new achievements
+            const newBadges = [...currentUser.badges];
+            
+            if (userPosts.length >= 5 && !newBadges.includes('active-user')) {
+                newBadges.push('active-user');
+            }
+            
+            if (totalLikes >= 10 && !newBadges.includes('pro-coder')) {
+                newBadges.push('pro-coder');
+            }
+            
+            if (hasImagePosts && !newBadges.includes('creative-soul')) {
+                newBadges.push('creative-soul');
+            }
+            
+            // Update user if new badges were added
+            if (newBadges.length > currentUser.badges.length) {
+                currentUser.badges = newBadges;
+                saveUsersToStorage();
+                
+                // Show achievement notification
+                const newBadgeIds = newBadges.filter(b => !currentUser.badges.includes(b));
+                if (newBadgeIds.length > 0) {
+                    alert(`🎉 Achievement unlocked: ${badges[newBadgeIds[0]].name}`);
+                }
+            }
+            
+            // Update level based on activity
+            const newLevel = Math.min(Math.floor(userPosts.length / 5) + 1, 10);
+            if (newLevel > currentUser.level) {
+                currentUser.level = newLevel;
+                saveUsersToStorage();
+            }
+        }
+
+        function exportUserData() {
+            if (!currentUser) return;
+            
+            const userPosts = posts.filter(post => post.userId === currentUser.id);
+            const userData = {
+                user: currentUser,
+                posts: userPosts,
+                stats: {
+                    totalPosts: userPosts.length,
+                    totalLikes: userPosts.reduce((sum, post) => sum + post.likes.length, 0),
+                    totalComments: userPosts.reduce((sum, post) => sum + post.comments.length, 0)
+                }
+            };
+            
+            const dataStr = JSON.stringify(userData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `techsphere-data-${currentUser.username}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function importDemoData() {
+            if (confirm('This will add sample posts to your account. Continue?')) {
+                demoPosts.forEach(post => {
+                    const newPost = {
+                        ...post,
+                        id: 'post-demo-' + Date.now() + Math.floor(Math.random() * 1000),
+                        userId: currentUser.id,
+                        username: currentUser.username,
+                        createdAt: new Date()
+                    };
+                    posts.unshift(newPost);
+                });
+                
+                savePostsToStorage();
+                renderAllPosts();
+                renderUserPosts();
+                alert('Demo data imported successfully!');
+            }
+        }
+
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            document.body.classList.toggle('dark-mode', darkMode);
+            navLinks.themeToggle.textContent = darkMode ? '🌞' : '🌓';
+            saveThemeToStorage();
+        }
+
+        function changeTheme(newTheme) {
+            theme = newTheme;
+            document.body.className = theme;
+            if (darkMode) document.body.classList.add('dark-mode');
+            
+            // Update active theme button
+            userElements.themeOptions.forEach(option => {
+                option.classList.toggle('active', option.dataset.theme === newTheme);
+            });
+            
+            saveThemeToStorage();
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            let interval = Math.floor(seconds / 31536000);
+            if (interval >= 1) return `${interval} year${interval === 1 ? '' : 's'} ago`;
+            
+            interval = Math.floor(seconds / 2592000);
+            if (interval >= 1) return `${interval} month${interval === 1 ? '' : 's'} ago`;
+            
+            interval = Math.floor(seconds / 86400);
+            if (interval >= 1) return `${interval} day${interval === 1 ? '' : 's'} ago`;
+            
+            interval = Math.floor(seconds / 3600);
+            if (interval >= 1) return `${interval} hour${interval === 1 ? '' : 's'} ago`;
+            
+            interval = Math.floor(seconds / 60);
+            if (interval >= 1) return `${interval} minute${interval === 1 ? '' : 's'} ago`;
+            
+            return `${Math.floor(seconds)} second${seconds === 1 ? '' : 's'} ago`;
+        }
+
+        // Initialize the app
+        function init() {
+            // Clear any existing data (for fresh start)
+            localStorage.clear();
+            localStorage.setItem('initialized', 'true');
+            
+            // Load theme
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+                userElements.darkModeToggle.checked = true;
+            }
+            changeTheme(theme);
+            
+            // Check for remembered user
+            const rememberedUser = localStorage.getItem('rememberedUser');
+            if (rememberedUser) {
+                const { email } = JSON.parse(rememberedUser);
+                authElements.loginEmail.value = email;
+                authElements.rememberMe.checked = true;
+            }
+            
+            // Check for logged in user
+            const storedUser = getUserFromStorage();
+            if (storedUser.user) {
+                currentUser = storedUser.user;
+                isAdmin = storedUser.isAdmin;
+                
+                if (isAdmin) {
+                    showPage('adminDashboard');
+                } else {
+                    userElements.usernameDisplay.textContent = currentUser.username;
+                    showPage('dashboard');
+                }
+            } else {
+                showPage('home');
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
